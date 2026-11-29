@@ -66,6 +66,10 @@ export type FilterBehaviorConfig = {
   clearable?: boolean
   disabled?: boolean
   required?: boolean
+  /**
+   * Close the option list after an option is chosen.
+   * @default true for autocomplete/combobox, false for multi-select. Single select always closes.
+   */
   closeOnSelect?: boolean
   debounceMs?: number
   minSearchLength?: number
@@ -81,6 +85,10 @@ export type FilterDisplayConfig<TMeta = unknown> = {
   overflow?: 'count' | 'collapse' | 'tooltip'
   removable?: boolean
   size?: 'sm' | 'md' | 'lg'
+  /**
+   * Tag color source. `'value'` uses each option's own `color`; `'option-meta'` uses `option.meta.color`.
+   * @default 'value'
+   */
   colorBy?: 'none' | 'value' | 'option-meta'
   emptyText?: string
   summaryLabel?: string

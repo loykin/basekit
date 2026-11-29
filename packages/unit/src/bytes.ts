@@ -65,48 +65,39 @@ export function formatIECBytes(value: number, _unit: IECByteUnit, decimals?: num
 
 // ─── Bits ─────────────────────────────────────────────────────────────────────
 
+const BIT_SCALES: Scale[] = [
+  [1, 'b'], [1e3, 'Kb'], [1e6, 'Mb'], [1e9, 'Gb'],
+];
 const BIT_FIXED_FACTORS: Record<BitUnit, number> = {
   bits: 1, kbits: 1e3, mbits: 1e6, gbits: 1e9,
 };
 
 function formatBits(value: number, unit: BitUnit, decimals?: number): string {
-  const bits = value * BIT_FIXED_FACTORS[unit];
-  if (Math.abs(bits) >= 1e9) return `${fixed(bits / 1e9, decimals)} Gb`;
-  if (Math.abs(bits) >= 1e6) return `${fixed(bits / 1e6, decimals)} Mb`;
-  if (Math.abs(bits) >= 1e3) return `${fixed(bits / 1e3, decimals)} Kb`;
-  return `${fixed(bits, decimals)} b`;
+  return autoScale(value * BIT_FIXED_FACTORS[unit], BIT_SCALES, decimals);
 }
 
 export default formatBits
 
 // ─── Data rates ───────────────────────────────────────────────────────────────
 
-const BPS_THRESHOLDS: [number, string][] = [
-  [1e12, 'Tbps'], [1e9, 'Gbps'], [1e6, 'Mbps'], [1e3, 'Kbps'],
+const BPS_SCALES: Scale[] = [
+  [1, 'bps'], [1e3, 'Kbps'], [1e6, 'Mbps'], [1e9, 'Gbps'], [1e12, 'Tbps'],
 ];
 const BPS_FIXED_FACTORS: Record<BitRateUnit, number> = {
   bps: 1, Kbps: 1e3, Mbps: 1e6, Gbps: 1e9, Tbps: 1e12,
 };
 
 export function formatBitRate(value: number, unit: BitRateUnit, decimals?: number): string {
-  const bps = value * BPS_FIXED_FACTORS[unit];
-  for (const [threshold, label] of BPS_THRESHOLDS) {
-    if (Math.abs(bps) >= threshold) return `${fixed(bps / threshold, decimals)} ${label}`;
-  }
-  return `${fixed(bps, decimals)} bps`;
+  return autoScale(value * BPS_FIXED_FACTORS[unit], BPS_SCALES, decimals);
 }
 
-const BYTE_RATE_THRESHOLDS: [number, string][] = [
-  [1e12, 'TBps'], [1e9, 'GBps'], [1e6, 'MBps'], [1e3, 'KBps'],
+const BYTE_RATE_SCALES: Scale[] = [
+  [1, 'B/s'], [1e3, 'KBps'], [1e6, 'MBps'], [1e9, 'GBps'], [1e12, 'TBps'],
 ];
 const BYTE_RATE_FIXED_FACTORS: Record<ByteRateUnit, number> = {
   Bps: 1, KBps: 1e3, MBps: 1e6, GBps: 1e9, TBps: 1e12,
 };
 
 export function formatByteRate(value: number, unit: ByteRateUnit, decimals?: number): string {
-  const bps = value * BYTE_RATE_FIXED_FACTORS[unit];
-  for (const [threshold, label] of BYTE_RATE_THRESHOLDS) {
-    if (Math.abs(bps) >= threshold) return `${fixed(bps / threshold, decimals)} ${label}`;
-  }
-  return `${fixed(bps, decimals)} B/s`;
+  return autoScale(value * BYTE_RATE_FIXED_FACTORS[unit], BYTE_RATE_SCALES, decimals);
 }

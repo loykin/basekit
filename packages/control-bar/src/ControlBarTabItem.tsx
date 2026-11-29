@@ -15,6 +15,7 @@ export function ControlBarTabItem({ tab, isActive, onActivate, onClose }: Contro
 
   return (
     <button
+      type="button"
       className={clsx('control-bar-tab', isActive && 'control-bar-tab--active')}
       onClick={onActivate}
       title={tab.label}

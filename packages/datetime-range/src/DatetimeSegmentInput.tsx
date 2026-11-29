@@ -43,12 +43,21 @@ function getSegmentValue(date: Date, key: SegmentKey): number {
   }
 }
 
+function daysInMonth(year: number, monthIndex: number): number {
+  return new Date(year, monthIndex + 1, 0).getDate();
+}
+
+// Clamp the day so e.g. Jan 31 → February lands on Feb 28/29 instead of rolling into March.
 function applySegment(date: Date, key: SegmentKey, value: number): Date {
   const d = new Date(date);
   switch (key) {
-    case 'year':   d.setFullYear(value); break;
-    case 'month':  d.setMonth(value - 1); break;
-    case 'day':    d.setDate(value); break;
+    case 'year':
+      d.setFullYear(value, d.getMonth(), Math.min(d.getDate(), daysInMonth(value, d.getMonth())));
+      break;
+    case 'month':
+      d.setMonth(value - 1, Math.min(d.getDate(), daysInMonth(d.getFullYear(), value - 1)));
+      break;
+    case 'day':    d.setDate(Math.min(value, daysInMonth(d.getFullYear(), d.getMonth()))); break;
     case 'hour':   d.setHours(value); break;
     case 'minute': d.setMinutes(value); break;
     case 'second': d.setSeconds(value); break;
