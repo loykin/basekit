@@ -15,6 +15,20 @@ describe('formatUnit', () => {
     expect(formatUnit(999_999, { unit: 'bytes' })).toBe('1 MB')
   })
 
+  it('promotes rounded bits and data rates to the next unit', () => {
+    expect(formatUnit(999_999, { unit: 'bits' })).toBe('1 Mb')
+    expect(formatUnit(999_999, { unit: 'bps' })).toBe('1 Mbps')
+    expect(formatUnit(999_999, { unit: 'Bps' })).toBe('1 MBps')
+    expect(formatUnit(999.9, { unit: 'Kbps', decimals: 0 })).toBe('1 Mbps')
+  })
+
+  it('keeps existing bits and rate scaling', () => {
+    expect(formatUnit(1500, { unit: 'bits', decimals: 1 })).toBe('1.5 Kb')
+    expect(formatUnit(2.5, { unit: 'Mbps' })).toBe('2.5 Mbps')
+    expect(formatUnit(512, { unit: 'Bps' })).toBe('512 B/s')
+    expect(formatUnit(0, { unit: 'bps' })).toBe('0 bps')
+  })
+
   it('promotes rounded durations to the next unit', () => {
     expect(formatUnit(59_999, { unit: 'duration' })).toBe('1 min')
     expect(formatUnit(3_599_999, { unit: 'duration' })).toBe('1 h')

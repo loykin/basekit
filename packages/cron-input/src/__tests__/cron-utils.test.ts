@@ -203,9 +203,10 @@ describe('toDisplayString', () => {
     expect(result).toBe('Mon, Wed, Fri at 09:00')
   })
 
-  it('weekly with no days', () => {
-    const result = toDisplayString({ type: 'weekly', days: [], hour: 9, minute: 0 })
-    expect(result).toContain('09:00')
+  it('weekly with no days describes the every-day schedule it serializes to', () => {
+    const value: CronValue = { type: 'weekly', days: [], hour: 9, minute: 0 }
+    expect(toCronExpression(value)).toBe('0 9 * * *')
+    expect(toDisplayString(value)).toBe('Daily at 09:00')
   })
 
   it('monthly', () => {

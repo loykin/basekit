@@ -83,13 +83,13 @@ export function toDisplayString(
  * toUrlString({ type: 'relative', relativeNow: true })           // "now"
  * toUrlString({ type: 'relative', relativeValue: '5', relativeFormat: 'Minutes ago' }) // "now-5m"
  * toUrlString({ type: 'absolute', absoluteValue: new Date() })   // "1709654400000"
+ * toUrlString({ type: 'absolute' })                              // "now" (no date to serialize)
  */
 export function toUrlString(value: DateTimeRangeValue): string {
   if (value.type === 'absolute') {
-    const date = value.absoluteValue instanceof Date
-      ? value.absoluteValue
-      : value.absoluteValue ? new Date(value.absoluteValue) : new Date();
-    return date.getTime().toString();
+    if (!value.absoluteValue) return 'now';
+    const time = new Date(value.absoluteValue).getTime();
+    return Number.isNaN(time) ? 'now' : time.toString();
   }
 
   if (value.relativeNow) return 'now';
@@ -113,6 +113,7 @@ export function toUrlString(value: DateTimeRangeValue): string {
  * fromUrlString("now")      // { type: 'relative', relativeNow: true }
  * fromUrlString("now-5m")   // { type: 'relative', relativeValue: '5', relativeFormat: 'Minutes ago' }
  * fromUrlString("1234567890000") // { type: 'absolute', absoluteValue: Date }
+ * fromUrlString("123oops")       // { type: 'relative', relativeNow: true } (unparseable input)
  */
 export function fromUrlString(urlString: string): DateTimeRangeValue {
   if (urlString === 'now') return { type: 'relative', relativeNow: true };
@@ -134,8 +135,10 @@ export function fromUrlString(urlString: string): DateTimeRangeValue {
     return { type: 'relative', relativeNow: true };
   }
 
-  const timestamp = parseInt(urlString, 10);
-  if (!isNaN(timestamp)) return { type: 'absolute', absoluteValue: new Date(timestamp) };
+  if (/^-?\d+$/.test(urlString)) {
+    const date = new Date(Number(urlString));
+    if (!Number.isNaN(date.getTime())) return { type: 'absolute', absoluteValue: date };
+  }
 
   return { type: 'relative', relativeNow: true };
 }

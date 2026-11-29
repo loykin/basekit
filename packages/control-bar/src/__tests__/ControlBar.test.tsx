@@ -69,3 +69,31 @@ describe('ControlBar — always-visible empty state', () => {
     expect(screen.getByText('Demo')).not.toBeNull()
   })
 })
+
+describe('ControlBar inside a form', () => {
+  it('never submits the enclosing form from its own buttons', () => {
+    const onSubmit = vi.fn((e: React.FormEvent) => e.preventDefault())
+    function OpenTab() {
+      const { open } = useControlBar()
+      return <button type="button" onClick={() => open({ type: 'demo', label: 'Demo', data: undefined })}>open-tab</button>
+    }
+
+    render(
+      <form onSubmit={onSubmit}>
+        <ControlBarProvider persistKey="control-bar-test-form">
+          <OpenTab />
+          <ControlBar onRequestOpen={() => undefined} />
+        </ControlBarProvider>
+      </form>,
+    )
+    fireEvent.click(screen.getByText('open-tab'))
+
+    const buttons = Array.from(document.querySelectorAll<HTMLButtonElement>('.control-bar-root button'))
+    expect(buttons.length).toBeGreaterThan(0)
+    for (const button of buttons) {
+      expect(button.type).toBe('button')
+      fireEvent.click(button)
+    }
+    expect(onSubmit).not.toHaveBeenCalled()
+  })
+})

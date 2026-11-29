@@ -19,6 +19,31 @@ function cn(...inputs: Parameters<typeof clsx>) {
 
 type GuardRef = React.RefObject<HTMLDivElement | null>
 
+// Popups opened from inside the panel are portaled outside panelRef, so clicks
+// in them must not count as "outside". Radix marks open layers
+// with data-state="open"; Base UI uses a bare data-open and data-base-ui-portal.
+const FLOATING_LAYER_SELECTOR = [
+  '[data-base-ui-portal]',
+  '[data-radix-popper-content-wrapper]',
+  '[role="dialog"]',
+  '[role="alertdialog"]',
+  '[role="listbox"]',
+  '[role="menu"]',
+].join(', ')
+
+const OPEN_DIALOG_SELECTOR = [
+  '[role="dialog"][data-state="open"]',
+  '[role="alertdialog"][data-state="open"]',
+  '[role="dialog"][data-open]',
+  '[role="alertdialog"][data-open]',
+].join(', ')
+
+function eventElement(target: EventTarget | null): Element | null {
+  if (target instanceof Element) return target
+  if (target instanceof Node) return target.parentElement
+  return null
+}
+
 export type SidePanelContextValue = {
   store: SidePanelStore
   open: (content: React.ReactNode, options?: PanelOptions) => void
@@ -186,7 +211,8 @@ function SidePanelSlot({
     const handler = (e: MouseEvent) => {
       if (panelRef.current?.contains(e.target as Node)) return
       if (guardRefs.current.some((ref) => ref.current?.contains(e.target as Node))) return
-      if (document.querySelector('[role="dialog"][data-state="open"], [role="alertdialog"][data-state="open"]')) return
+      if (eventElement(e.target)?.closest(FLOATING_LAYER_SELECTOR)) return
+      if (document.querySelector(OPEN_DIALOG_SELECTOR)) return
       close()
     }
 

@@ -24,6 +24,17 @@ describe('datetime URL serialization', () => {
     expect(toUrlString(relativeNow())).toBe('now')
     expect(toUrlString(absoluteDate(new Date('2026-01-02T03:04:05.000Z')))).toBe('1767323045000')
   })
+
+  it('does not freeze the current time for an absolute value without a date', () => {
+    expect(toUrlString({ type: 'absolute' })).toBe('now')
+    expect(toUrlString(absoluteDate(new Date('invalid')))).toBe('now')
+  })
+
+  it('parses only fully numeric strings as timestamps', () => {
+    expect(fromUrlString('1767323045000')).toEqual(absoluteDate(new Date(1767323045000)))
+    expect(fromUrlString('123oops')).toEqual(relativeNow())
+    expect(fromUrlString('12.5')).toEqual(relativeNow())
+  })
 })
 
 describe('validateRange', () => {

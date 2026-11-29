@@ -146,7 +146,7 @@ export function ControlBar({
         {/* Header */}
         <div className="control-bar-header">
           {!isEmpty && canScrollLeft && (
-            <button className="control-bar-scroll-btn control-bar-scroll-btn--left" onClick={() => scrollTabs('left')} aria-label="Scroll tabs left">‹</button>
+            <button type="button" className="control-bar-scroll-btn control-bar-scroll-btn--left" onClick={() => scrollTabs('left')} aria-label="Scroll tabs left">‹</button>
           )}
 
           {isEmpty ? (
@@ -169,7 +169,7 @@ export function ControlBar({
           )}
 
           {!isEmpty && canScrollRight && (
-            <button className="control-bar-scroll-btn control-bar-scroll-btn--right" onClick={() => scrollTabs('right')} aria-label="Scroll tabs right">›</button>
+            <button type="button" className="control-bar-scroll-btn control-bar-scroll-btn--right" onClick={() => scrollTabs('right')} aria-label="Scroll tabs right">›</button>
           )}
 
           <div className="control-bar-actions">
@@ -196,17 +196,18 @@ function DefaultActions({ ctx, isEmpty }: { ctx: ControlBarActionContext; isEmpt
 
   if (isEmpty) {
     return onRequestOpen
-      ? <button className="control-bar-action-btn" onClick={onRequestOpen} title="Open tab">+</button>
+      ? <button type="button" className="control-bar-action-btn" onClick={onRequestOpen} title="Open tab">+</button>
       : null
   }
 
   return (
     <>
       {onRequestOpen && (
-        <button className="control-bar-action-btn" onClick={onRequestOpen} title="Open tab">+</button>
+        <button type="button" className="control-bar-action-btn" onClick={onRequestOpen} title="Open tab">+</button>
       )}
       {!isCollapsed && (
         <button
+          type="button"
           className="control-bar-action-btn"
           onClick={isFullscreen ? exitFullscreen : fullscreen}
           title={isFullscreen ? 'Exit fullscreen' : 'Fullscreen'}
@@ -215,6 +216,7 @@ function DefaultActions({ ctx, isEmpty }: { ctx: ControlBarActionContext; isEmpt
         </button>
       )}
       <button
+        type="button"
         className="control-bar-action-btn"
         onClick={isCollapsed ? expand : collapse}
         title={isCollapsed ? 'Expand' : 'Collapse'}

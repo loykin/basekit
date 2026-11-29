@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { useState } from 'react'
 import { Popover } from '@base-ui/react/popover'
 import { cn } from '../utils'
 import { ChevronDownIcon, CheckIcon, RefreshIcon } from './icons'
@@ -23,6 +23,7 @@ interface FiMultiSelectProps {
   query: string
   onQueryChange: (query: string) => void
   onToggle: (option: FilterOption) => void
+  closeOnSelect?: boolean
   onOpen?: () => void
   onReload?: () => void
   renderTriggerValue: () => React.ReactNode
@@ -45,14 +46,22 @@ export function FiMultiSelect({
   query,
   onQueryChange,
   onToggle,
+  closeOnSelect = false,
   onOpen,
   onReload,
   renderTriggerValue,
   renderOption,
   classNames,
 }: FiMultiSelectProps) {
+  const [open, setOpen] = useState(false)
   return (
-    <Popover.Root onOpenChange={(open) => { if (open) onOpen?.() }}>
+    <Popover.Root
+      open={open}
+      onOpenChange={(next) => {
+        setOpen(next)
+        if (next) onOpen?.()
+      }}
+    >
       <Popover.Trigger
         className={cn('filter-input-multi-trigger', classNames?.trigger)}
         disabled={disabled}
@@ -99,7 +108,10 @@ export function FiMultiSelect({
                   className={cn('filter-input-option', classNames?.item)}
                   disabled={option.disabled}
                   onMouseDown={(e) => e.preventDefault()}
-                  onClick={() => onToggle(option)}
+                  onClick={() => {
+                    onToggle(option)
+                    if (closeOnSelect) setOpen(false)
+                  }}
                 >
                   <span className="filter-input-option-check" data-checked={checked || undefined}>
                     {checked && <CheckIcon />}

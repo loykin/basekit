@@ -77,3 +77,33 @@ describe('CronInput — Apply button disabled state', () => {
     expect(onChange).toHaveBeenCalledOnce()
   })
 })
+
+describe('CronInput — weekly day chips', () => {
+  it('keeps the last selected day so a weekly schedule never becomes every day', () => {
+    const onChange = vi.fn()
+    render(
+      <CronInput
+        value={{ type: 'weekly', days: [1], hour: 9, minute: 0 }}
+        onChange={onChange}
+      />,
+    )
+    openPopup(/mon at 09:00/i)
+    fireEvent.click(screen.getByRole('button', { name: 'Mo' }))
+    fireEvent.click(screen.getByRole('button', { name: /apply/i }))
+    expect(onChange.mock.calls[0][0]).toEqual({ type: 'weekly', days: [1], hour: 9, minute: 0 })
+  })
+
+  it('still allows deselecting a day while others remain', () => {
+    const onChange = vi.fn()
+    render(
+      <CronInput
+        value={{ type: 'weekly', days: [1, 3], hour: 9, minute: 0 }}
+        onChange={onChange}
+      />,
+    )
+    openPopup(/mon, wed at 09:00/i)
+    fireEvent.click(screen.getByRole('button', { name: 'Mo' }))
+    fireEvent.click(screen.getByRole('button', { name: /apply/i }))
+    expect(onChange.mock.calls[0][0]).toEqual({ type: 'weekly', days: [3], hour: 9, minute: 0 })
+  })
+})

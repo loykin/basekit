@@ -39,7 +39,7 @@ export function toDisplayString(value: CronValue): string {
     case 'daily':
       return `Daily at ${pad(value.hour)}:${pad(value.minute)}`
     case 'weekly': {
-      if (value.days.length === 0) return `Weekly at ${pad(value.hour)}:${pad(value.minute)}`
+      if (value.days.length === 0) return `Daily at ${pad(value.hour)}:${pad(value.minute)}`
       const dayStr = [...value.days].sort((a, b) => a - b).map(d => DAY_LABELS[d]).join(', ')
       return `${dayStr} at ${pad(value.hour)}:${pad(value.minute)}`
     }

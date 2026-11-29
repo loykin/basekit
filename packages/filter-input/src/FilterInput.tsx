@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { cn } from './utils'
 import type {
   DateRangeValue,
+  FilterDisplayConfig,
   FilterInputProps,
   FilterOption,
   FilterOptionValue,
@@ -55,9 +56,14 @@ function selectedOptions<TMeta>(options: FilterOption<TMeta>[], value: FilterVal
   return option ? [option] : [{ label: stringifyValue(value), value } as FilterOption<TMeta>]
 }
 
-function optionColor(option: FilterOption) {
-  if (option.color) return option.color
-  return undefined
+function optionColor(option: FilterOption, colorBy: FilterDisplayConfig['colorBy'] = 'value') {
+  if (colorBy === 'none') return undefined
+  if (colorBy === 'option-meta') {
+    const meta = option.meta
+    if (meta && typeof meta === 'object' && 'color' in meta && typeof meta.color === 'string') return meta.color
+    return undefined
+  }
+  return option.color
 }
 
 function valueFromString(value: string, options: FilterOption[]) {
@@ -179,13 +185,14 @@ function SelectedValueDisplay<TMeta>({
     <div className="filter-input-selected-list">
       {visible.map((item) => {
         const label = display.formatLabel?.(item) ?? item.label
+        const color = optionColor(item, display.colorBy)
         return (
           <span
             key={stringifyValue(item.value)}
             className="filter-input-tag"
             data-size={display.size ?? 'sm'}
             title={label}
-            style={display.colorBy !== 'none' ? { borderColor: optionColor(item), color: optionColor(item) } : undefined}
+            style={color ? { borderColor: color, color } : undefined}
           >
             <span className="filter-input-tag-label">{label}</span>
             {display.removable && onRemove && (
@@ -225,6 +232,7 @@ export function FilterInput<TMeta = unknown>({
   renderOption,
 }: FilterInputProps<TMeta>) {
   const [query, setQuery] = useState('')
+  const [listOpen, setListOpen] = useState(false)
   const { options, loading, error, activate, reload } = useOptions({ config, value, filters, query })
   const behavior = config.behavior ?? {}
   const display = config.display ?? {}
@@ -361,6 +369,7 @@ export function FilterInput<TMeta = unknown>({
                 onSearch?.(q, { key: config.key })
               }}
               onToggle={toggleOption}
+              closeOnSelect={behavior.closeOnSelect ?? false}
               onOpen={activate}
               onReload={hasRemoteSource(config) && behavior.showReload !== false ? reload : undefined}
               renderTriggerValue={() => (
@@ -422,20 +431,26 @@ export function FilterInput<TMeta = unknown>({
                   placeholder={config.placeholder ?? 'Search...'}
                   disabled={disabled}
                   data-size={display.size}
+                  onFocus={() => {
+                    activate()
+                    setListOpen(true)
+                  }}
                   onChange={(event) => {
                     const nextQuery = event.target.value
                     setQuery(nextQuery)
+                    setListOpen(true)
                     onSearch?.(nextQuery, { key: config.key })
                     if (config.type === 'combobox' && behavior.allowCustomValue) emit(nextQuery)
                   }}
                   onBlur={() => {
+                    setListOpen(false)
                     if (config.type === 'combobox' && behavior.selectOnBlur && query) emit(query)
                   }}
                 />,
               )}
               {clearButton}
             </div>
-            {(loading || error || filteredOptions.length > 0) && (
+            {listOpen && (loading || error || filteredOptions.length > 0) && (
               <div className={cn('filter-input-popover', classNames?.popover)}>
                 {loading && <div className="filter-input-loading">Loading...</div>}
                 {error && <div className="filter-input-error">{error}</div>}
@@ -449,6 +464,7 @@ export function FilterInput<TMeta = unknown>({
                     onClick={() => {
                       setQuery(option.label)
                       emit(option.value as FilterValue, option)
+                      if (behavior.closeOnSelect ?? true) setListOpen(false)
                     }}
                   >
                     <span className={cn('filter-input-option-label', classNames?.optionLabel)}>{renderOption ? renderOption(option as FilterOption<TMeta>) : option.label}</span>

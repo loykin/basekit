@@ -102,6 +102,8 @@ interface DayChipsProps {
 
 function DayChips({ days, onChange }: DayChipsProps) {
   const toggle = (day: number) => {
+    // An empty day list would serialize to "* " (every day), so the last day stays selected.
+    if (days.length === 1 && days[0] === day) return
     const next = days.includes(day)
       ? days.filter(d => d !== day)
       : [...days, day].sort((a, b) => a - b)
