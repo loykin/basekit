@@ -1,5 +1,6 @@
 {
   "name": "@loykin/side-panel",
+  "author": "LeeSuk <s2suk@hotmail.com>",
   "version": "0.0.0-dev",
   "description": "Non-blocking resizable side panel with Zustand state management.",
   "type": "module",

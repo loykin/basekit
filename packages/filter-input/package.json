@@ -1,5 +1,6 @@
 {
   "name": "@loykin/filter-input",
+  "author": "LeeSuk <s2suk@hotmail.com>",
   "version": "0.0.0-dev",
   "description": "Config-driven React filter input with static, searchable, and remote option support.",
   "type": "module",

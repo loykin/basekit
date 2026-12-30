@@ -241,7 +241,7 @@ function SidebarBar() {
               color: active ? 'var(--basekit-foreground)' : 'var(--basekit-muted-foreground)',
               fontSize: 11, cursor: 'pointer', textAlign: 'left',
             }}>
-              <span style={{ truncate: 'ellipsis', overflow: 'hidden', whiteSpace: 'nowrap' }}>{tab.label}</span>
+              <span style={{ textOverflow: 'ellipsis', overflow: 'hidden', whiteSpace: 'nowrap' }}>{tab.label}</span>
               <span onClick={e => { e.stopPropagation(); close(tab.id) }}
                 style={{ fontSize: 10, opacity: 0.4, flexShrink: 0 }}>×</span>
             </button>

@@ -1,5 +1,6 @@
 {
   "name": "@loykin/cron-input",
+  "author": "LeeSuk <s2suk@hotmail.com>",
   "version": "0.0.0-dev",
   "description": "Cron expression builder component with visual schedule editor and raw expression fallback.",
   "type": "module",

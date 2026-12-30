@@ -1,5 +1,6 @@
 {
   "name": "@loykin/unit",
+  "author": "LeeSuk <s2suk@hotmail.com>",
   "version": "0.0.0-dev",
   "description": "Unit formatter — bytes, time, currency, percentage and more.",
   "type": "module",

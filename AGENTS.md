@@ -51,6 +51,16 @@ git push origin v1.0.0
 4. Update the root `README.md` — add or remove the package section with an npm badge and install command
 5. No changes needed in the release workflow — it picks up packages automatically
 
+## Development Principles
+
+- Before changing a feature, trace its public API, implementation, consumers, tests, documentation, and playground examples.
+- Identify the root cause and the module that owns the behavior. Rework that design when a new requirement exposes a structural problem.
+- Keep one source of truth for shared rules. Consolidate duplicate paths and remove obsolete code in the same change.
+- Extract abstractions only for shared behavior. Keep domain-specific rules close to the code that uses them.
+- Preserve public APIs and existing behavior outside the intended change. Capture boundary cases in regression tests before refactoring.
+- Keep naming, types, and file organization consistent across packages. Update affected examples and consumer checks alongside the implementation.
+- Run focused tests during development, then verify the workspace with `pnpm type-check` and `pnpm release:check`. Report any checks that could not run.
+
 ## Testing Conventions
 
 - Unit/component tests live in `packages/<name>/src/__tests__/`

@@ -1,9 +1,9 @@
-export { createFormatter, formatUnit } from './create-formatter';
+export { createFormatter, formatUnit, type FormatterOptions } from './create-formatter'
+export { isUnitType } from './registry'
+export type { Formatter } from './core/format'
 
 export type {
   UnitType,
-  FormatterOptions,
-  Formatter,
   SIByteUnit,
   IECByteUnit,
   BitUnit,
@@ -19,4 +19,4 @@ export type {
   WeightUnit,
   AngleUnit,
   VelocityUnit,
-} from './types';
+} from './registry'

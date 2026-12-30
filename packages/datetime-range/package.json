@@ -1,5 +1,6 @@
 {
   "name": "@loykin/datetime-range",
+  "author": "LeeSuk <s2suk@hotmail.com>",
   "version": "0.0.0-dev",
   "description": "Headless datetime range picker component with relative and absolute time support.",
   "type": "module",

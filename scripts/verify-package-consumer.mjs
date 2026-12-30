@@ -129,8 +129,11 @@ import '@loykin/control-bar/styles'
 import { CronInput } from '@loykin/cron-input'
 import '@loykin/cron-input/styles'
 import { createShadcnAdapter as createCronInputShadcnAdapter } from '@loykin/cron-input/adapters/shadcn'
-import { formatUnit } from '@loykin/unit'
+import { createFormatter, formatUnit, isUnitType } from '@loykin/unit'
 import { createRoot } from 'react-dom/client'
+
+const key: string = 'percentpoint'
+const delta = createFormatter({ unit: isUnitType(key) ? key : 'none', signed: true, suffix: ' vs baseline' })
 
 // Stand-ins for a consumer's own shadcn/ui components — enough shape to prove the
 // adapter subpath resolves (types + build), not a real shadcn/ui integration.
@@ -154,6 +157,7 @@ function App() {
       <SidePanelProvider>
         <ControlBarBody>
           <div>{formatUnit(1536, { unit: 'bytes' })}</div>
+          <div>{delta(1.25)}</div>
           <FilterInput
             config={{ key: 'query', type: 'text', label: 'Query' }}
             value=""

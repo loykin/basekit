@@ -201,17 +201,20 @@ Unit formatter covering every common metric category. Designed for dashboards an
 - **Bytes** — SI (`KB`, `MB`, `GB` …) and IEC (`KiB`, `MiB`, `GiB` …)
 - **Bits / bit rates** — `bps`, `Kbps`, `Mbps`, `Gbps`, `Tbps`
 - **Byte rates** — `Bps`, `KBps`, `MBps`, `GBps`
-- **Time** — `ns`, `µs`, `ms`, `s`, `min`, `h`, `d`, human duration
-- **Percent** — `percent` (0–100) and `percentunit` (0–1)
+- **Time** — `ns`, `us` (µs), `ms`, `s`, `min`, `h`, `d`, human duration
+- **Percent** — `percent` (0–100), `percentunit` (0–1), and `percentpoint` (difference in percentage points)
 - **Currency** — USD, EUR, KRW, JPY, GBP, CNY, and more with locale formatting
 - **Numbers** — plain, short (`1.2K`, `3.4M`), scientific, locale
-- **Throughput** — `req/s`, `rps`, `wps`, `iops`, `rpm`
+- **Throughput** — `reqps` (req/s), `rps`, `wps`, `iops`, `rpm`
 - **Physical units** — temperature, length, weight, angle, velocity
 
 ```ts
 formatUnit(1536, { unit: 'bytes', decimals: 1 })  // "1.5 KB"
-formatUnit(3600, { unit: 's' })                    // "1h"
-formatUnit(0.9234, { unit: 'percentunit' })        // "92.34%"
+formatUnit(3600, { unit: 'durationS' })            // "1 h"
+formatUnit(0.9234, { unit: 'percentunit', decimals: 2 }) // "92.34%"
+formatUnit(-1.26, { unit: 'percentpoint', decimals: 1 }) // "-1.3%p"
+formatUnit(29, { unit: 'none', suffix: ' dB' }) // "29 dB"
+formatUnit(3, { unit: 'none', signed: true, suffix: '건' }) // "+3건"
 
 const fmt = createFormatter({ unit: 'mbytes', decimals: 2 })
 fmt(1_024_000_000)  // "1024.00 MB"

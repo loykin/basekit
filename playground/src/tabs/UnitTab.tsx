@@ -1,5 +1,4 @@
-import { formatUnit, createFormatter } from '@loykin/unit'
-import type { UnitType } from '@loykin/unit'
+import { formatUnit, type FormatterOptions } from '@loykin/unit'
 
 function Code({ children }: { children: string }) {
   return (
@@ -34,25 +33,27 @@ function Demo({
   )
 }
 
-function UnitTable({ rows }: { rows: [number, UnitType, number | undefined][] }) {
+function UnitTable({ rows }: { rows: [number, FormatterOptions][] }) {
   return (
     <table className="text-[11px] font-mono w-full border-collapse">
       <thead>
         <tr className="border-b border-border">
           <td className="py-1 pr-4 text-muted-foreground w-32">input</td>
           <td className="py-1 pr-4 text-muted-foreground w-28">unit</td>
-          <td className="py-1 text-muted-foreground w-12">decimals</td>
+          <td className="py-1 text-muted-foreground">options</td>
           <td className="py-1 pl-4 text-foreground">output</td>
         </tr>
       </thead>
       <tbody>
-        {rows.map(([value, unit, decimals], i) => (
+        {rows.map(([value, { unit, ...options }], i) => (
           <tr key={i} className="border-t border-border">
             <td className="py-1 pr-4 text-muted-foreground">{value}</td>
             <td className="py-1 pr-4 text-muted-foreground">{unit}</td>
-            <td className="py-1 text-muted-foreground">{decimals ?? '—'}</td>
+            <td className="py-1 text-muted-foreground">
+              {Object.entries(options).map(([key, option]) => `${key}=${JSON.stringify(option)}`).join(', ') || '—'}
+            </td>
             <td className="py-1 pl-4 text-foreground font-semibold">
-              {formatUnit(value, { unit, decimals })}
+              {formatUnit(value, { unit, ...options })}
             </td>
           </tr>
         ))}
@@ -60,9 +61,6 @@ function UnitTable({ rows }: { rows: [number, UnitType, number | undefined][] })
     </table>
   )
 }
-
-// Suppress unused import warning — createFormatter is referenced in code snippets only
-void createFormatter
 
 export function UnitTab() {
   return (
@@ -72,17 +70,17 @@ export function UnitTab() {
         title="Data Size — SI (bytes)"
         description="Auto-scales from bytes to KB / MB / GB / TB / PB"
         code={`const fmt = createFormatter({ unit: 'bytes', decimals: 1 })
-fmt(512)    // 512 B
+fmt(512)    // 512.0 B
 fmt(1536)   // 1.5 KB
 fmt(1.5e6)  // 1.5 MB
-fmt(2.75e9) // 2.75 GB`}
+fmt(2.75e9) // 2.8 GB`}
       >
         <UnitTable rows={[
-          [512,    'bytes', 1],
-          [1536,   'bytes', 1],
-          [1.5e6,  'bytes', 1],
-          [2.75e9, 'bytes', 1],
-          [1.2e12, 'bytes', 1],
+          [512, { unit: 'bytes', decimals: 1 }],
+          [1536, { unit: 'bytes', decimals: 1 }],
+          [1.5e6, { unit: 'bytes', decimals: 1 }],
+          [2.75e9, { unit: 'bytes', decimals: 1 }],
+          [1.2e12, { unit: 'bytes', decimals: 1 }],
         ]} />
       </Demo>
 
@@ -93,9 +91,9 @@ fmt(2.75e9) // 2.75 GB`}
 formatUnit(1048576, { unit: 'kibytes', decimals: 2 }) // 1.00 MiB`}
       >
         <UnitTable rows={[
-          [1,         'kibytes', 2],
-          [1024,      'kibytes', 2],
-          [1024*1024, 'kibytes', 2],
+          [1, { unit: 'kibytes', decimals: 2 }],
+          [1024, { unit: 'kibytes', decimals: 2 }],
+          [1024*1024, { unit: 'kibytes', decimals: 2 }],
         ]} />
       </Demo>
 
@@ -106,11 +104,11 @@ formatUnit(1048576, { unit: 'kibytes', decimals: 2 }) // 1.00 MiB`}
 formatUnit(125e6, { unit: 'Bps' }) // 125 MBps`}
       >
         <UnitTable rows={[
-          [1000,  'bps',  1],
-          [125e6, 'bps',  1],
-          [10e9,  'bps',  1],
-          [125e6, 'Bps',  1],
-          [1.5e9, 'GBps', 1],
+          [1000, { unit: 'bps', decimals: 1 }],
+          [125e6, { unit: 'bps', decimals: 1 }],
+          [10e9, { unit: 'bps', decimals: 1 }],
+          [125e6, { unit: 'Bps', decimals: 1 }],
+          [1.5e9, { unit: 'GBps', decimals: 1 }],
         ]} />
       </Demo>
 
@@ -118,18 +116,18 @@ formatUnit(125e6, { unit: 'Bps' }) // 125 MBps`}
         title="Time / Duration"
         description="'duration' auto-scales from ms. 'durationS' auto-scales from seconds."
         code={`const fmt = createFormatter({ unit: 'duration' })
-fmt(0.5)        // 500 us
+fmt(0.5)        // 500 µs
 fmt(850)        // 850 ms
 fmt(90_000)     // 1.5 min
 fmt(7_200_000)  // 2 h`}
       >
         <UnitTable rows={[
-          [0.5,         'duration', undefined],
-          [850,         'duration', undefined],
-          [3_500,       'duration', undefined],
-          [90_000,      'duration', undefined],
-          [7_200_000,   'duration', undefined],
-          [172_800_000, 'duration', undefined],
+          [0.5, { unit: 'duration' }],
+          [850, { unit: 'duration' }],
+          [3_500, { unit: 'duration' }],
+          [90_000, { unit: 'duration' }],
+          [7_200_000, { unit: 'duration' }],
+          [172_800_000, { unit: 'duration' }],
         ]} />
       </Demo>
 
@@ -138,16 +136,16 @@ fmt(7_200_000)  // 2 h`}
         description="ns, us, ms, s, min, h, d — displayed as-is without scaling"
         code={`formatUnit(42,   { unit: 'ms'  }) // 42 ms
 formatUnit(3,    { unit: 'h'   }) // 3 h
-formatUnit(1.5,  { unit: 'us'  }) // 1.5 us`}
+formatUnit(1.5,  { unit: 'us'  }) // 1.5 µs`}
       >
         <UnitTable rows={[
-          [250,  'ns',  undefined],
-          [1.5,  'us',  undefined],
-          [42,   'ms',  undefined],
-          [3.14, 's',   2],
-          [90,   'min', undefined],
-          [3,    'h',   undefined],
-          [7,    'd',   undefined],
+          [250, { unit: 'ns' }],
+          [1.5, { unit: 'us' }],
+          [42, { unit: 'ms' }],
+          [3.14, { unit: 's', decimals: 2 }],
+          [90, { unit: 'min' }],
+          [3, { unit: 'h' }],
+          [7, { unit: 'd' }],
         ]} />
       </Demo>
 
@@ -158,10 +156,26 @@ formatUnit(1.5,  { unit: 'us'  }) // 1.5 us`}
 formatUnit(0.425, { unit: 'percentunit', decimals: 1 }) // 42.5%`}
       >
         <UnitTable rows={[
-          [42.5,  'percent',     1],
-          [0.425, 'percentunit', 1],
-          [100,   'percent',     0],
-          [1,     'percentunit', 0],
+          [42.5, { unit: 'percent', decimals: 1 }],
+          [0.425, { unit: 'percentunit', decimals: 1 }],
+          [100, { unit: 'percent', decimals: 0 }],
+          [1, { unit: 'percentunit', decimals: 0 }],
+        ]} />
+      </Demo>
+
+      <Demo
+        title="Differences and custom labels"
+        description="Use percentpoint for a change between percentages. A suffix includes its own spacing."
+        code={`const delta = createFormatter({ unit: 'percentpoint', decimals: 1, signed: true })
+delta(1.26) // +1.3%p
+formatUnit(29, { unit: 'none', suffix: ' dB' }) // 29 dB`}
+      >
+        <UnitTable rows={[
+          [-1.26, { unit: 'percentpoint', decimals: 1, signed: true }],
+          [1.26, { unit: 'percentpoint', decimals: 1, signed: true }],
+          [0.01, { unit: 'percentpoint', decimals: 1, signed: true }],
+          [29, { unit: 'none', suffix: ' dB' }],
+          [1234567, { unit: 'none', suffix: '건' }],
         ]} />
       </Demo>
 
@@ -169,14 +183,14 @@ formatUnit(0.425, { unit: 'percentunit', decimals: 1 }) // 42.5%`}
         title="Currency"
         description="Uses Intl.NumberFormat — locale-aware symbols and digit grouping."
         code={`formatUnit(1234567.89, { unit: 'usd' }) // $1,234,567.89
-formatUnit(1234567.89, { unit: 'krw' }) // KRW 1,234,568`}
+formatUnit(1234567.89, { unit: 'krw' }) // ₩1,234,568`}
       >
         <UnitTable rows={[
-          [1234567.89, 'usd', undefined],
-          [1234567.89, 'eur', undefined],
-          [1234567.89, 'krw', undefined],
-          [1234567.89, 'jpy', undefined],
-          [1234567.89, 'gbp', undefined],
+          [1234567.89, { unit: 'usd' }],
+          [1234567.89, { unit: 'eur' }],
+          [1234567.89, { unit: 'krw' }],
+          [1234567.89, { unit: 'jpy' }],
+          [1234567.89, { unit: 'gbp' }],
         ]} />
       </Demo>
 
@@ -188,10 +202,10 @@ formatUnit(1500000, { unit: 'scientific' }) // 1.5E6
 formatUnit(1500000, { unit: 'locale'     }) // 1,500,000`}
       >
         <UnitTable rows={[
-          [1500000, 'none',       undefined],
-          [1500000, 'short',      undefined],
-          [1500000, 'scientific', undefined],
-          [1500000, 'locale',     undefined],
+          [1500000, { unit: 'none' }],
+          [1500000, { unit: 'short' }],
+          [1500000, { unit: 'scientific' }],
+          [1500000, { unit: 'locale' }],
         ]} />
       </Demo>
 
@@ -202,24 +216,24 @@ formatUnit(1500000, { unit: 'locale'     }) // 1,500,000`}
 formatUnit(8500,  { unit: 'iops'  }) // 8500 IOPS`}
       >
         <UnitTable rows={[
-          [12345, 'reqps', undefined],
-          [8500,  'iops',  undefined],
-          [3200,  'ops',   undefined],
-          [1500,  'rpm',   undefined],
+          [12345, { unit: 'reqps' }],
+          [8500, { unit: 'iops' }],
+          [3200, { unit: 'ops' }],
+          [1500, { unit: 'rpm' }],
         ]} />
       </Demo>
 
       <Demo
         title="Temperature"
         description="Celsius, Fahrenheit, Kelvin"
-        code={`formatUnit(36.6, { unit: 'celsius'    }) // 36.6 degC
-formatUnit(98,   { unit: 'fahrenheit' }) // 98 degF
+        code={`formatUnit(36.6, { unit: 'celsius'    }) // 36.6 °C
+formatUnit(98,   { unit: 'fahrenheit' }) // 98 °F
 formatUnit(300,  { unit: 'kelvin'     }) // 300 K`}
       >
         <UnitTable rows={[
-          [36.6, 'celsius',    1],
-          [98.6, 'fahrenheit', 1],
-          [300,  'kelvin',     undefined],
+          [36.6, { unit: 'celsius', decimals: 1 }],
+          [98.6, { unit: 'fahrenheit', decimals: 1 }],
+          [300, { unit: 'kelvin' }],
         ]} />
       </Demo>
 
@@ -228,17 +242,17 @@ formatUnit(300,  { unit: 'kelvin'     }) // 300 K`}
         description="Physical units"
         code={`formatUnit(42.5, { unit: 'km'   }) // 42.5 km
 formatUnit(75,   { unit: 'kg'   }) // 75 kg
-formatUnit(180,  { unit: 'deg'  }) // 180 deg
+formatUnit(180,  { unit: 'deg'  }) // 180°
 formatUnit(120,  { unit: 'km/h' }) // 120 km/h`}
       >
         <UnitTable rows={[
-          [42.5, 'km',   1],
-          [5280, 'ft',   undefined],
-          [75,   'kg',   undefined],
-          [180,  'deg',  undefined],
-          [3.14, 'rad',  2],
-          [120,  'km/h', undefined],
-          [65,   'mph',  undefined],
+          [42.5, { unit: 'km', decimals: 1 }],
+          [5280, { unit: 'ft' }],
+          [75, { unit: 'kg' }],
+          [180, { unit: 'deg' }],
+          [3.14, { unit: 'rad', decimals: 2 }],
+          [120, { unit: 'km/h' }],
+          [65, { unit: 'mph' }],
         ]} />
       </Demo>
 

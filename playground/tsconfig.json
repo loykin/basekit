@@ -7,7 +7,13 @@
     "jsx": "react-jsx",
     "strict": true,
     "skipLibCheck": true,
+    "types": ["vite/client"],
     "paths": {
+      "@/*": ["./src/*"],
+      "@loykin/unit": ["../packages/unit/src/index.ts"],
+      "@loykin/control-bar": ["../packages/control-bar/src/index.ts"],
+      "@loykin/filter-input": ["../packages/filter-input/src/index.ts"],
+      "@loykin/cron-input": ["../packages/cron-input/src/index.ts"],
       "@loykin/datetime-range": ["../packages/datetime-range/src/index.ts"],
       "@loykin/datetime-range/adapters/shadcn": ["../packages/datetime-range/src/adapters/shadcn.tsx"],
       "@loykin/cron-input/adapters/shadcn": ["../packages/cron-input/src/adapters/shadcn.tsx"],

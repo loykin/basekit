@@ -1,5 +1,6 @@
 {
   "name": "@loykin/control-bar",
+  "author": "LeeSuk <s2suk@hotmail.com>",
   "version": "0.0.0-dev",
   "description": "Persistent bottom control bar with typed tabs, resize, and Zustand state management.",
   "type": "module",
