@@ -91,25 +91,14 @@ function isValidNumber(s: string, min: number, max: number): boolean {
 }
 
 function isValidField(field: string, min: number, max: number): boolean {
-  if (field === '*') return true
-
-  if (field.startsWith('*/')) {
-    const step = parseInt(field.slice(2), 10)
-    return !isNaN(step) && step >= 1 && step <= max
-  }
-
-  if (field.includes(',')) {
-    return field.split(',').every(part => isValidField(part, min, max))
-  }
-
-  if (field.includes('-')) {
-    const parts = field.split('-')
-    if (parts.length !== 2) return false
-    const [a, b] = parts.map(Number)
-    return !isNaN(a) && !isNaN(b) && a >= min && a <= max && b >= min && b <= max && a <= b
-  }
-
-  return isValidNumber(field, min, max)
+  return field.split(',').every(token => {
+    if (token === '*') return true
+    if (token.startsWith('*/')) return isValidNumber(token.slice(2), 1, max)
+    const parts = token.split('-')
+    if (parts.length === 1) return isValidNumber(token, min, max)
+    return parts.length === 2 && parts.every(part => isValidNumber(part, min, max))
+      && Number(parts[0]) <= Number(parts[1])
+  })
 }
 
 export function validateCronExpression(expr: string): boolean {

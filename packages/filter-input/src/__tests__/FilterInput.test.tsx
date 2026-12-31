@@ -1,5 +1,5 @@
 import '@testing-library/jest-dom/vitest'
-import { act, fireEvent, render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { FilterInput } from '../FilterInput'
 import type { FilterInputConfig } from '../types'
@@ -145,7 +145,8 @@ describe('FilterInput closeOnSelect', () => {
       />,
     )
     fireEvent.click(screen.getByRole('button', { name: /Pick/ }))
-    await act(async () => { fireEvent.click(await screen.findByRole('button', { name: 'alpha' })) })
+    const alpha = await screen.findByRole('button', { name: 'alpha' })
+    await act(async () => { fireEvent.click(alpha) })
   }
 
   it('keeps the multi-select popup open after toggling by default', async () => {
@@ -155,7 +156,7 @@ describe('FilterInput closeOnSelect', () => {
 
   it('closes the multi-select popup after toggling when closeOnSelect is true', async () => {
     await toggleMultiSelect(true)
-    await vi.waitFor(() => expect(screen.queryByRole('button', { name: 'beta' })).toBeNull())
+    await waitFor(() => expect(screen.queryByRole('button', { name: 'beta' })).toBeNull())
   })
 })
 

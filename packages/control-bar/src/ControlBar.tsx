@@ -68,8 +68,12 @@ export function ControlBar({
   const resolvedMax   = maxHeight ?? (typeof window !== 'undefined' ? Math.floor(window.innerHeight * 0.8) : 800)
   const resolvedSnaps = snapPoints ?? [minHeight, 400]
 
+  const isEmpty = tabs.length === 0
+  const visible = !isEmpty || alwaysVisible
+
   // --control-bar-height CSS variable
   useEffect(() => {
+    if (!visible) return
     const el = barRef.current
     if (!el) return
     const ro = new ResizeObserver(() => {
@@ -77,7 +81,7 @@ export function ControlBar({
     })
     ro.observe(el)
     return () => { ro.disconnect(); document.documentElement.style.removeProperty('--control-bar-height') }
-  }, [])
+  }, [visible])
 
   // Tab scroll button visibility
   const updateScrollButtons = useCallback(() => {
@@ -101,8 +105,7 @@ export function ControlBar({
     tabsRef.current?.scrollBy({ left: dir === 'left' ? -120 : 120, behavior: 'smooth' })
   }
 
-  const isEmpty = tabs.length === 0
-  if (isEmpty && !alwaysVisible) return null
+  if (!visible) return null
 
   const s = store.getState()
   const actionCtx: ControlBarActionContext = {

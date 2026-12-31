@@ -264,3 +264,28 @@ describe('switchTab', () => {
     }
   })
 })
+
+describe('whole-token validation', () => {
+  it.each(['*/5abc', '*/1.5', '*/+2', '*/2/3', '-5', '0-', '1.5-3', '1-2e1', '2,3-'])(
+    'rejects malformed minute field %s', field => {
+      const expression = field + ' * * * *'
+      expect(validateCronExpression(expression)).toBe(false)
+      expect(fromCronExpression(expression)).toEqual({ type: 'custom', expression })
+    },
+  )
+})
+
+it.each(['*/5,10 0 1-31 1,12 0-7', '1-3,5,10-15 23 * * 7', '*/59 */23 */31 */12 */7'])(
+  'accepts complete tokens at field limits in %s', expression => {
+    expect(validateCronExpression(expression)).toBe(true)
+  },
+)
+
+it('round-trips each day and hour without changing the schedule', () => {
+  for (let hour = 0; hour < 24; hour++) {
+    for (let day = 0; day < 7; day++) {
+      const value: CronValue = { type: 'weekly', hour, minute: 59, days: [day] }
+      expect(fromCronExpression(toCronExpression(value))).toEqual(value)
+    }
+  }
+})

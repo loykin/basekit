@@ -1,60 +1,20 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import React, { useMemo, useState } from 'react'
 import { cn } from './utils'
 import type {
-  DateRangeValue,
   FilterDisplayConfig,
   FilterInputProps,
   FilterOption,
   FilterOptionValue,
   FilterValue,
-  NumberRangeValue,
 } from './types'
 import { FiSelect } from './ui/select'
 import { FiMultiSelect } from './ui/multi-select'
 import { XIcon } from './ui/icons'
-
-const EMPTY_OPTIONS: FilterOption[] = []
-
-function stringifyValue(value: FilterOptionValue) {
-  return String(value)
-}
-
-function normalizeText(value: FilterValue) {
-  if (value === null || value === undefined) return ''
-  return String(value)
-}
-
-function toMultiValue(value: FilterValue): FilterOptionValue[] {
-  if (!Array.isArray(value)) return []
-  return value
-}
-
-function getDateRange(value: FilterValue): DateRangeValue {
-  if (!value || Array.isArray(value) || typeof value !== 'object') return {}
-  return value as DateRangeValue
-}
-
-function getNumberRange(value: FilterValue): NumberRangeValue {
-  if (!value || Array.isArray(value) || typeof value !== 'object') return {}
-  return value as NumberRangeValue
-}
-
-function optionMatches(option: FilterOption, value: FilterOptionValue) {
-  return option.value === value || stringifyValue(option.value) === stringifyValue(value)
-}
-
-function selectedOptions<TMeta>(options: FilterOption<TMeta>[], value: FilterValue): FilterOption<TMeta>[] {
-  if (Array.isArray(value)) {
-    return value.map((item) => options.find((option) => optionMatches(option, item)) ?? {
-      label: stringifyValue(item),
-      value: item,
-    } as FilterOption<TMeta>)
-  }
-
-  if (value === null || value === undefined || typeof value === 'object') return []
-  const option = options.find((item) => optionMatches(item, value))
-  return option ? [option] : [{ label: stringifyValue(value), value } as FilterOption<TMeta>]
-}
+import {
+  getDateRange, getNumberRange, normalizeText, optionMatches,
+  selectedOptions, stringifyValue, toMultiValue, valueFromString,
+} from './values'
+import { useOptions } from './useOptions'
 
 function optionColor(option: FilterOption, colorBy: FilterDisplayConfig['colorBy'] = 'value') {
   if (colorBy === 'none') return undefined
@@ -64,83 +24,6 @@ function optionColor(option: FilterOption, colorBy: FilterDisplayConfig['colorBy
     return undefined
   }
   return option.color
-}
-
-function valueFromString(value: string, options: FilterOption[]) {
-  const option = options.find((item) => stringifyValue(item.value) === value)
-  return option?.value ?? value
-}
-
-function hasRemoteSource<TMeta>(config: FilterInputProps<TMeta>['config']) {
-  return config.dataSource?.type === 'remote' && !!config.dataSource.fetch
-}
-
-function useOptions<TMeta>({
-  config,
-  value,
-  filters,
-  query,
-}: Pick<FilterInputProps<TMeta>, 'config' | 'value' | 'filters'> & { query: string }) {
-  const staticOptions = config.options ?? (EMPTY_OPTIONS as FilterOption<TMeta>[])
-  const [remoteOptions, setRemoteOptions] = useState<FilterOption<TMeta>[]>([])
-  const [loading, setLoading] = useState(false)
-  const [error, setError] = useState<string | null>(null)
-  const requestRef = useRef(0)
-  const fetcher = config.dataSource?.fetch
-  const remote = hasRemoteSource(config)
-  const debounceMs = config.behavior?.debounceMs ?? 200
-  const minSearchLength = config.behavior?.minSearchLength ?? 0
-  const isLazy = config.dataSource?.trigger === 'open'
-  const [activated, setActivated] = useState(!isLazy)
-  const [reloadKey, setReloadKey] = useState(0)
-  const activate = useCallback(() => setActivated(true), [])
-  const reload = useCallback(() => {
-    setActivated(true)
-    setReloadKey((k) => k + 1)
-  }, [])
-
-  useEffect(() => {
-    if (!remote || !fetcher || !activated) return
-    if (query.length < minSearchLength) {
-      setRemoteOptions([])
-      setLoading(false)
-      setError(null)
-      return
-    }
-
-    const requestId = requestRef.current + 1
-    requestRef.current = requestId
-    const controller = new AbortController()
-    const timer = window.setTimeout(() => {
-      setLoading(true)
-      setError(null)
-      fetcher({ query, value, filters, signal: controller.signal })
-        .then((items) => {
-          if (requestRef.current === requestId) setRemoteOptions(items)
-        })
-        .catch((err: unknown) => {
-          if (controller.signal.aborted || requestRef.current !== requestId) return
-          setRemoteOptions([])
-          setError(err instanceof Error ? err.message : 'Failed to load options')
-        })
-        .finally(() => {
-          if (requestRef.current === requestId) setLoading(false)
-        })
-    }, debounceMs)
-
-    return () => {
-      controller.abort()
-      window.clearTimeout(timer)
-    }
-  }, [activated, debounceMs, fetcher, filters, minSearchLength, query, reloadKey, remote, value])
-
-  return {
-    options: remote ? remoteOptions : staticOptions,
-    loading,
-    error,
-    activate,
-    reload,
-  }
 }
 
 function SelectedValueDisplay<TMeta>({
@@ -233,12 +116,11 @@ export function FilterInput<TMeta = unknown>({
 }: FilterInputProps<TMeta>) {
   const [query, setQuery] = useState('')
   const [listOpen, setListOpen] = useState(false)
-  const { options, loading, error, activate, reload } = useOptions({ config, value, filters, query })
+  const { options, remote, loading, error, activate, reload } = useOptions({ config, value, filters, query })
   const behavior = config.behavior ?? {}
   const display = config.display ?? {}
   const searchable = !!behavior.searchable || config.type === 'autocomplete' || config.type === 'combobox'
   const disabled = !!behavior.disabled
-  const remote = hasRemoteSource(config)
 
   const filteredOptions = useMemo(() => {
     if (remote || !query || !searchable) return options
@@ -371,7 +253,7 @@ export function FilterInput<TMeta = unknown>({
               onToggle={toggleOption}
               closeOnSelect={behavior.closeOnSelect ?? false}
               onOpen={activate}
-              onReload={hasRemoteSource(config) && behavior.showReload !== false ? reload : undefined}
+              onReload={remote && behavior.showReload !== false ? reload : undefined}
               renderTriggerValue={() => (
                 <SelectedValueDisplay
                   options={options}
@@ -409,7 +291,7 @@ export function FilterInput<TMeta = unknown>({
                 onSearch?.(q, { key: config.key })
               }}
               onOpen={activate}
-              onReload={hasRemoteSource(config) && behavior.showReload !== false ? reload : undefined}
+              onReload={remote && behavior.showReload !== false ? reload : undefined}
               onChange={(next) => {
                 const resolved = valueFromString(next, options)
                 emit(next === '' ? null : resolved, options.find((o) => optionMatches(o, resolved)))

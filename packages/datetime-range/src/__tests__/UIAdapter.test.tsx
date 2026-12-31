@@ -144,7 +144,7 @@ function FakePopoverContent({ children }: { children: React.ReactNode }) {
   return open ? <div data-testid="fake-popover-content">{children}</div> : null
 }
 
-const Noop = (props: Record<string, unknown>) => <div {...props} />
+const Noop = ({ children }: { children?: React.ReactNode }) => <div>{children}</div>
 
 const shadcnTestComponents: ShadcnAdapterComponents = {
   Button: (props: Record<string, unknown>) => <button type="button" {...props} />,
@@ -255,15 +255,16 @@ describe('createShadcnAdapter', () => {
   })
 
   it('strips DR-only TabsList.variant and Switch.size before forwarding', () => {
-    const adapter = createShadcnAdapter(shadcnTestComponents)
-    const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {})
+    const TabsList = vi.fn(Noop)
+    const Switch = vi.fn(Noop)
+    const adapter = createShadcnAdapter({ ...shadcnTestComponents, TabsList, Switch })
     const AdaptedTabsList = adapter.TabsList!
     const AdaptedSwitch = adapter.Switch!
 
     render(<AdaptedTabsList variant="line" />)
     render(<AdaptedSwitch size="sm" />)
 
-    expect(consoleError).not.toHaveBeenCalled()
-    consoleError.mockRestore()
+    expect(TabsList.mock.calls[0][0]).not.toHaveProperty('variant')
+    expect(Switch.mock.calls[0][0]).not.toHaveProperty('size')
   })
 })

@@ -113,7 +113,7 @@ function FakePopoverContent({ children }: { children: React.ReactNode }) {
   return open ? <div data-testid="fake-popover-content">{children}</div> : null
 }
 
-const Noop = (props: Record<string, unknown>) => <div {...props} />
+const Noop = ({ children }: { children?: React.ReactNode }) => <div>{children}</div>
 
 const shadcnTestComponents: ShadcnAdapterComponents = {
   Button: (props: Record<string, unknown>) => <button type="button" {...props} />,

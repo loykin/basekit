@@ -4,6 +4,21 @@ import { defineConfig } from 'vitest/config'
 
 export default defineConfig({
   test: {
+    coverage: {
+      provider: 'v8',
+      include: ['packages/*/src/**/*.{ts,tsx}'],
+      exclude: ['**/__tests__/**'],
+      reporter: ['text', 'json-summary', 'html'],
+      thresholds: {
+        lines: 90, branches: 80, functions: 85,
+        'packages/control-bar/src/**': { lines: 95, branches: 85, functions: 85 },
+        'packages/cron-input/src/**': { lines: 90, branches: 90, functions: 90 },
+        'packages/datetime-range/src/**': { lines: 85, branches: 78, functions: 80 },
+        'packages/filter-input/src/**': { lines: 95, branches: 75, functions: 90 },
+        'packages/side-panel/src/**': { lines: 95, branches: 90, functions: 85 },
+        'packages/unit/src/**': { lines: 100, branches: 100, functions: 100 },
+      },
+    },
     projects: [
       {
         plugins: [react()],

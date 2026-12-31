@@ -165,6 +165,6 @@ export function validateRange(
 ): ValidationErrorType {
   const startDate = toDate(start);
   const endDate = toDate(end);
-  if (startDate >= endDate) return 'validation';
+  if (!(startDate < endDate)) return 'validation';
   return null;
 }

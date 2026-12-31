@@ -35,8 +35,8 @@ jobs:
       - name: Lint
         run: pnpm lint
 
-      - name: Unit and component tests
-        run: pnpm test
+      - name: Unit and component coverage
+        run: pnpm test:coverage
 
       - name: Build
         run: pnpm build

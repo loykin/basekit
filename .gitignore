@@ -23,3 +23,5 @@ playground/dist/
 # misc
 .DS_Store
 *.log
+.working/
+coverage/

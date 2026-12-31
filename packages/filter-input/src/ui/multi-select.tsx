@@ -3,14 +3,7 @@ import { Popover } from '@base-ui/react/popover'
 import { cn } from '../utils'
 import { ChevronDownIcon, CheckIcon, RefreshIcon } from './icons'
 import type { FilterOption, FilterOptionValue } from '../types'
-
-function stringifyValue(value: FilterOptionValue) {
-  return String(value)
-}
-
-function optionMatches(option: FilterOption, value: FilterOptionValue) {
-  return option.value === value || stringifyValue(option.value) === stringifyValue(value)
-}
+import { optionMatches, stringifyValue } from '../values'
 
 interface FiMultiSelectProps {
   options: FilterOption[]

@@ -102,10 +102,12 @@ export function SidePanelProvider({
   }, [])
 
   const close = useCallback(async () => {
-    const { options, _close } = store.getState()
+    const { isOpen, options, _close } = store.getState()
+    if (!isOpen) return
     if (options.onBeforeClose) {
       const canClose = await options.onBeforeClose()
-      if (!canClose) return
+      // Each _open creates a fresh merged options object, even for identical inputs.
+      if (!canClose || store.getState().options !== options) return
     }
     _close()
   }, [store])

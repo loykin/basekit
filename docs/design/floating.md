@@ -1,5 +1,7 @@
 # @loykin/floating + @loykin/layer Design Manual
 
+> Proposed. These packages are outside the current published API.
+
 ## Background and Goals
 
 ### Why build these packages?

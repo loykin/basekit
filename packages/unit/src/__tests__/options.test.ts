@@ -62,3 +62,14 @@ describe('differences', () => {
     expect(formatUnit(1.2, { unit: 'locale', locale: 'de-DE', signed: true })).toBe('+1,2')
   })
 })
+
+describe('rounding at display boundaries', () => {
+  it.each([
+    ['bytes', 999.94, '+999.9 B'], ['bytes', 999.96, '+1.0 KB'],
+    ['kibytes', 1023.96, '+1.0 KiB'], ['bps', -999.96, '-1.0 Kbps'],
+    ['durationS', 59.94, '+59.9 s'], ['durationS', 59.96, '+1.0 min'],
+    ['durationS', -86399, '-1.0 d'], ['duration', 0, '0 ms'],
+  ] as const)('formats %s at %s', (unit, value, expected) => {
+    expect(formatUnit(value, { unit, decimals: 1, signed: true })).toBe(expected)
+  })
+})

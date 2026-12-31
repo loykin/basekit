@@ -29,3 +29,12 @@ describe('createSidePanelStore', () => {
     expect(store.getState().content).toBe('content')
   })
 })
+
+it('resizes only the current session and restores the default size on next open', () => {
+  const store = createSidePanelStore({ size: 450 })
+  store.getState()._open('one', { size: 510 })
+  store.getState()._setSize(620)
+  expect(store.getState().size).toBe(620)
+  store.getState()._open('two', {})
+  expect(store.getState().size).toBe(450)
+})

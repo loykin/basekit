@@ -2,6 +2,8 @@
 
 Personal React component and utility library monorepo, built with pnpm workspaces.
 
+[Developer documentation](docs/README.md) · [Playground](https://loykin.github.io/basekit/)
+
 ## Packages
 
 ### [`@loykin/datetime-range`](./packages/datetime-range) [![npm](https://img.shields.io/npm/v/@loykin/datetime-range)](https://www.npmjs.com/package/@loykin/datetime-range)
@@ -286,7 +288,7 @@ basekit/
 │   ├── side-panel/       # @loykin/side-panel
 │   └── unit/             # @loykin/unit
 ├── playground/           # Vite + React + shadcn dev app
-└── docs/                 # Design notes
+└── docs/                 # Package contracts and development guides
 ```
 
 ## Setup
