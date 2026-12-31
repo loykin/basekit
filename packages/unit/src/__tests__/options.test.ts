@@ -31,13 +31,26 @@ describe('raw numbers', () => {
     [1000000000000000.1, '1000000000000000.1'],
     [1234567.89, '1234567.89'],
     [0.1 + 0.2, '0.3'],
-    [0.00000001234567, '1.234567e-8'],
-    [1.9999999999999998, '1.9999999999999998'],
-  ] as const)('preserves %s', (value, expected) => {
+    [1 / 3, '0.333333'],
+    [88.1234567, '88.1235'],
+    [-88.1234567, '-88.1235'],
+    [0.00000001234567, '1.23457e-8'],
+    [1.9999999999999998, '2'],
+    [99999.99, '100000'],
+    [100000.12345678, '100000.123457'],
+    [-1234567.89123456, '-1234567.891235'],
+  ] as const)('formats %s without explicit precision', (value, expected) => {
     expect(formatUnit(value, { unit: 'none' })).toBe(expected)
   })
 
+  it('applies automatic precision before signs and suffixes', () => {
+    const format = createFormatter({ unit: 'none', signed: true, suffix: ' dB' })
+    expect(format(88.1234567)).toBe('+88.1235 dB')
+    expect(format(1234567)).toBe('+1234567 dB')
+  })
+
   it('respects explicit precision', () => {
+    expect(formatUnit(1 / 3, { unit: 'none', decimals: 8 })).toBe('0.33333333')
     expect(formatUnit(1234567, { unit: 'none', decimals: 2 })).toBe('1234567.00')
   })
 })

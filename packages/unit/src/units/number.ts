@@ -2,14 +2,9 @@ import { withSign, type Factory } from '../core/format'
 
 function raw(value: number): string {
   if (Number.isInteger(value)) return String(value)
-  // Only shorten floating-point noise when the shorter decimal is within one
-  // relative machine epsilon and preserves the integer part.
-  const shorter = Number(value.toPrecision(15))
-  if (!Number.isInteger(shorter) && Math.trunc(shorter) === Math.trunc(value) &&
-      Math.abs(shorter - value) <= Math.abs(value) * Number.EPSILON) {
-    return String(shorter)
-  }
-  return String(value)
+  // Once the integer part fills the precision budget, round only fractional digits.
+  const rounded = Math.abs(value) >= 100_000 ? value.toFixed(6) : value.toPrecision(6)
+  return String(Number(rounded))
 }
 
 function localized(options: Intl.NumberFormatOptions): Factory {
